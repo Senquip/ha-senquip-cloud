@@ -5,6 +5,9 @@
 ## Overview
 Monitor Senquip devices using Home Assistant! This integration uses the Home Assistant Community Store (HACS) and the Senquip Cloud API to fetch device data.
 
+The Senquip devices you wish to monitor must have a **Hosted** plan as they pull data from the Senquip Cloud API.
+
+To configure the integration you will need to generate an API Key from **Account > API Access** on the Senquip Portal.
 
 # Installation
 ### HACS (Recommended)
