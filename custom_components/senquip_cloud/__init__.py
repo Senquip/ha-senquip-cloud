@@ -2,18 +2,20 @@
 
 from __future__ import annotations
 
-from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.update_coordinator import (
-    DataUpdateCoordinator,
-    UpdateFailed,
-    timedelta,
-)
-from .const import DOMAIN, CONF_API_KEY, DEFAULT_POLL_INTERVAL
-from .api import SenquipApiClient, SenquipApiClientError
 import logging
+from datetime import timedelta
+from typing import TYPE_CHECKING, Any
+
+from homeassistant.const import Platform
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+
+from .api import SenquipApiClient, SenquipApiClientError
+from .const import CONF_API_KEY, DEFAULT_POLL_INTERVAL, DOMAIN
+
+if TYPE_CHECKING:
+    from homeassistant.config_entries import ConfigEntry
+    from homeassistant.core import HomeAssistant
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -27,10 +29,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     device_id = entry.data.get("device_id")
 
-    async def async_update_data():
+    async def async_update_data() -> dict[str, Any]:
         try:
             if not device_id:
-                raise UpdateFailed("No device_id in config entry")
+                msg = "No device_id in config entry"
+                raise UpdateFailed(msg)
             device_data = await api.async_get_device_data(device_id)
             # The API returns {"data": [ ... ]}, we want the first data point
             if device_data and isinstance(device_data, dict):
@@ -41,9 +44,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                     and isinstance(data_list[0], dict)
                 ):
                     return data_list[0]
-            return {}
         except SenquipApiClientError as err:
-            raise UpdateFailed(f"Error communicating with API: {err}") from err
+            msg = f"Error communicating with API: {err}"
+            raise UpdateFailed(msg) from err
+        return {}
 
     coordinator = DataUpdateCoordinator(
         hass,

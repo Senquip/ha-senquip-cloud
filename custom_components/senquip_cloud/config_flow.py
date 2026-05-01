@@ -3,31 +3,38 @@
 from __future__ import annotations
 
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import voluptuous as vol
-
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
+from homeassistant.config_entries import ConfigFlow
 from homeassistant.const import CONF_API_KEY
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from ..senquip_cloud.api import SenquipApiClient, SenquipApiClientError
-from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
+from .api import SenquipApiClient, SenquipApiClientError
 from .const import DOMAIN
+
+if TYPE_CHECKING:
+    from homeassistant.config_entries import ConfigFlowResult
+    from homeassistant.core import HomeAssistant
 
 _LOGGER = logging.getLogger(__name__)
 
 
 STEP_USER_DATA_SCHEMA = vol.Schema({vol.Required(CONF_API_KEY): str})
 STEP_DEVICE_SCHEMA = vol.Schema({vol.Required("device_id"): str})
-STEP_KEYS_SCHEMA = lambda keys: vol.Schema(
-    {vol.Required("keys", default=keys): vol.All([str], vol.Length(min=1))}
-)
+
+
+def step_keys_schema(keys: list[str]) -> vol.Schema:
+    """Return schema for the keys selection step."""
+    return vol.Schema(
+        {vol.Required("keys", default=keys): vol.All([str], vol.Length(min=1))}
+    )
 
 
 class PlaceholderHub:
-    """Placeholder class to make tests pass.
+    """
+    Placeholder class to make tests pass.
 
     TODO Remove this placeholder class and replace with things from your PyPI package.
     """
@@ -36,25 +43,25 @@ class PlaceholderHub:
         """Initialize."""
         self.host = host
 
-    async def authenticate(self, username: str, password: str) -> bool:
+    async def authenticate(self, _username: str, _password: str) -> bool:
         """Test if we can authenticate with the host."""
         return True
 
 
 async def validate_input(hass: HomeAssistant, data: dict[str, Any]) -> dict[str, Any]:
-    """Validate the user input allows us to connect.
+    """
+    Validate the user input allows us to connect.
 
     Data has the keys from STEP_USER_DATA_SCHEMA with values provided by the user.
     """
-
     session = async_get_clientsession(hass)
     api = SenquipApiClient(data[CONF_API_KEY], session)
     try:
         devices = await api.async_get_devices()
     except SenquipApiClientError as err:
-        raise InvalidAuth from err
+        raise InvalidAuthError from err
     if not devices:
-        raise CannotConnect
+        raise CannotConnectError
     return {"title": "Senquip Cloud"}
 
 
@@ -63,12 +70,13 @@ class ConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[misc]
 
     VERSION = 1
 
-    def __init__(self):
-        self._api_key = None
-        self._devices = None
-        self._device_id = None
-        self._device_keys = None
-        self._device_name = None
+    def __init__(self) -> None:
+        """Initialize config flow."""
+        self._api_key: str | None = None
+        self._devices: list | None = None
+        self._device_id: str | None = None
+        self._device_keys: list | None = None
+        self._device_name: str | None = None
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -132,9 +140,7 @@ class ConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[misc]
                     and isinstance(data_list, list)
                     and isinstance(data_list[0], dict)
                 ):
-                    self._device_keys = [
-                        k for k in data_list[0].keys() if k not in exclude
-                    ]
+                    self._device_keys = [k for k in data_list[0] if k not in exclude]
                 else:
                     self._device_keys = []
                 if not self._device_keys:
@@ -149,7 +155,7 @@ class ConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[misc]
         )
 
     async def async_step_keys(
-        self, user_input: dict[str, Any] | None = None
+        self, _user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Automatically select all valid keys except ignored ones and create entry."""
         # Keys to ignore
@@ -190,9 +196,9 @@ class ConfigFlow(ConfigFlow, domain=DOMAIN):  # type: ignore[misc]
         )
 
 
-class CannotConnect(HomeAssistantError):
+class CannotConnectError(HomeAssistantError):
     """Error to indicate we cannot connect."""
 
 
-class InvalidAuth(HomeAssistantError):
+class InvalidAuthError(HomeAssistantError):
     """Error to indicate there is invalid auth."""
