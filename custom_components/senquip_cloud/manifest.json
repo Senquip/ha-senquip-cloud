@@ -1,0 +1,14 @@
+{
+  "domain": "senquip_cloud",
+  "name": "Senquip Cloud",
+  "codeowners": [
+    "@tkuehn10"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/Senquip/ha-senquip-cloud",
+  "iot_class": "cloud_polling",
+  "integration_type": "service",
+  "version": "0.1.0",
+  "issue_tracker": "https://github.com/Senquip/ha-senquip-cloud/issues",
+  "requirements": []
+}

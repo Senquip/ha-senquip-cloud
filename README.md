@@ -1,46 +1,34 @@
-# Notice
+# <img src="custom_components/senquip_cloud/brand/icon.png" alt="Senquip" width="50" style="vertical-align:Left;" />  Senquip Cloud Integration for Home Assistant
 
-The component and platforms in this repository are not meant to be used by a
-user, but as a "blueprint" that custom component developers can build
-upon, to make more awesome stuff.
+[hacs-link]: https://hacs.xyz/
 
-HAVE FUN! 😎
+## Overview
+Monitor Senquip devices using Home Assistant! This integration uses the Home Assistant Community Store (HACS) and the Senquip Cloud API to fetch device data.
 
-## Why?
+The Senquip devices you wish to monitor must have a **Hosted** plan as they pull data from the Senquip Cloud API.
 
-This is simple, by having custom_components look (README + structure) the same
-it is easier for developers to help each other and for users to start using them.
+To configure the integration you will need to generate an API Key from **Account > API Access** on the Senquip Portal.
 
-If you are a developer and you want to add things to this "blueprint" that you think more
-developers will have use for, please open a PR to add it :)
+# Installation
+### HACS (Recommended)
 
-## What?
+The [Home Assistant Community Store (HACS)](https://www.hacs.xyz/) is a custom integration that provides a UI to manage custom elements such as this Senquip integration in Home Assistant.
+You first need to [install and configure](https://www.hacs.xyz/docs/use/) it before following these instructions below.
 
-This repository contains multiple files, here is a overview:
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Senquip&repository=ha-senquip-cloud&category=Integration)
 
-File | Purpose | Documentation
--- | -- | --
-`.devcontainer.json` | Used for development/testing with Visual Studio Code. | [Documentation](https://code.visualstudio.com/docs/remote/containers)
-`.github/ISSUE_TEMPLATE/*.yml` | Templates for the issue tracker | [Documentation](https://help.github.com/en/github/building-a-strong-community/configuring-issue-templates-for-your-repository)
-`custom_components/integration_blueprint/*` | Integration files, this is where everything happens. | [Documentation](https://developers.home-assistant.io/docs/creating_component_index)
-`CONTRIBUTING.md` | Guidelines on how to contribute. | [Documentation](https://help.github.com/en/github/building-a-strong-community/setting-guidelines-for-repository-contributors)
-`LICENSE` | The license file for the project. | [Documentation](https://help.github.com/en/github/creating-cloning-and-archiving-repositories/licensing-a-repository)
-`README.md` | The file you are reading now, should contain info about the integration, installation and configuration instructions. | [Documentation](https://help.github.com/en/github/writing-on-github/basic-writing-and-formatting-syntax)
-`requirements.txt` | Python packages used for development/lint/testing this integration. | [Documentation](https://pip.pypa.io/en/stable/user_guide/#requirements-files)
+1. Go to **HACS > Integrations** in Home Assistant
+2. Search and install **Senquip**
+3. Restart Home Assistant
 
-## How?
+### Manual
+1. Download the latest `.zip` from the [Releases](https://github.com/Senquip/ha-senquip-cloud/releases) page
+2. Extract and copy `custom_components/senquip_cloud` into your HA `custom_components/` folder
+3. Restart Home Assistant
 
-1. Create a new repository in GitHub, using this repository as a template by clicking the "Use this template" button in the GitHub UI.
-1. Open your new repository in Visual Studio Code devcontainer (Preferably with the "`Dev Containers: Clone Repository in Named Container Volume...`" option).
-1. Rename all instances of the `integration_blueprint` to `custom_components/<your_integration_domain>` (e.g. `custom_components/awesome_integration`).
-1. Rename all instances of the `Integration Blueprint` to `<Your Integration Name>` (e.g. `Awesome Integration`).
-1. Run the `scripts/develop` to start HA and test out your new integration.
 
-## Next steps
+## Contribute to this Integration
 
-These are some next steps you may want to look into:
-- Add tests to your integration, [`pytest-homeassistant-custom-component`](https://github.com/MatthewFlamm/pytest-homeassistant-custom-component) can help you get started.
-- Add brand images (logo/icon).
-- Create your first release.
-- Share your integration on the [Home Assistant Forum](https://community.home-assistant.io/).
-- Submit your integration to [HACS](https://hacs.xyz/docs/publish/start).
+1. Open repository in Visual Studio Code devcontainer (Preferably with the "`Dev Containers: Clone Repository in Named Container Volume...`" option).
+2. Run the `scripts/develop` to start HA.
+
